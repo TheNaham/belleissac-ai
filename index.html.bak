@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>벨이삭 AI 에이전트 · Belle IsaaC</title>
+<style>
+  :root{
+    --wheat:#E8C36B;
+    --wheat-dark:#C79A3E;
+    --crust:#7A4B2B;
+    --crumb:#FFF8EC;
+    --ink:#FFF8EC;
+    --paper:#2B5F4D;
+    --line:#3D7A68;
+    --accent:#8B5A3C;
+    --accent-soft:#A67C5C;
+    --ok:#3E7D5A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Pretendard','Apple SD Gothic Neo',-apple-system,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+  }
+  header.hero{
+    padding:48px 24px 32px;
+    background:linear-gradient(180deg,var(--paper) 0%, var(--paper) 100%);
+    border-bottom:2px solid var(--line);
+    text-align:center;
+  }
+  header.hero .mark{
+    font-size:40px;
+    display:inline-block;
+    transform:rotate(-6deg);
+  }
+  header.hero h1{
+    font-size:28px;
+    margin:8px 0 4px;
+    letter-spacing:-0.02em;
+    color:var(--ink);
+  }
+  header.hero h1 .en{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.18em;
+    color:var(--accent);
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+  header.hero p.sub{
+    color:var(--ink);
+    font-size:14px;
+    margin:0;
+    opacity:0.9;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 80px;}
+  .toolbar{
+    display:flex;gap:8px;justify-content:flex-end;margin-bottom:16px;flex-wrap:wrap;
+  }
+  .btn{
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink);
+    padding:9px 14px;
+    border-radius:8px;
+    font-size:13px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .btn:hover{border-color:var(--accent);}
+  .btn.primary{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+  }
+  .btn.primary:hover{background:#9d6f4f;}
+  .btn.ghost{background:transparent;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .steps-nav{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding-bottom:8px;
+    margin-bottom:20px;
+  }
+  .steps-nav button{
+    flex:0 0 auto;
+    border:1px solid var(--line);
+    background:transparent;
+    padding:8px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .steps-nav button.active{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+  }
+  .steps-nav button .n{
+    display:inline-block;
+    width:16px;height:16px;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff;
+    font-size:10px;
+    line-height:16px;
+    margin-right:6px;
+  }
+  .card{
+    background:#3D7A68;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px;
+    margin-bottom:16px;
+    box-shadow:0 1px 0 rgba(0,0,0,.1);
+  }
+  .card.hidden{display:none;}
+  .card h2{
+    font-size:18px;margin:0 0 4px;
+    color:var(--ink);
+  }
+  .card p.desc{
+    font-size:13px;color:var(--ink);margin:0 0 16px;
+    opacity:0.9;
+  }
+  textarea, input[type=text], select{
+    width:100%;
+    border:1px solid var(--line);
+    background:var(--crumb);
+    border-radius:8px;
+    padding:11px 12px;
+    font-size:14px;
+    font-family:inherit;
+    color:var(--paper);
+    resize:vertical;
+  }
+  textarea{min-height:90px;}
+  label.field-label{
+    display:block;font-size:12px;font-weight:700;color:var(--ink);margin:14px 0 6px;
+  }
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .status{
+    font-size:12px;color:var(--ink);margin-left:2px;
+    opacity:0.8;
+  }
+  .output{
+    margin-top:16px;
+    border:1px dashed var(--line);
+    border-radius:10px;
+    padding:14px;
+    background:var(--crumb);
+    font-size:14px;
+    white-space:pre-wrap;
+    min-height:60px;
+    color:var(--paper);
+  }
+  .output:empty::before{content:"결과가 여기에 표시됩니다.";color:#999;}
+  .empty-note{font-size:12px;color:var(--ink);opacity:0.8;}
+  .img-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:10px;margin-top:12px;
+  }
+  .img-grid img{width:100%;border-radius:8px;border:1px solid var(--line);}
+  .video-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:10px;margin-top:12px;
+  }
+  .video-grid video{width:100%;border-radius:8px;border:1px solid var(--line);background:#000;}
+  .handoff-card{
+    margin-top:20px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+    background:var(--crumb);
+    color:var(--paper);
+  }
+  .handoff-card h3{margin:0 0 6px;font-size:15px;color:var(--paper);}
+  .handoff-card + .handoff-card{margin-top:14px;}
+  code{background:var(--accent-soft);padding:1px 5px;border-radius:4px;font-size:12px;color:#fff;}
+  .badge{
+    display:inline-block;background:var(--accent);color:#fff;
+    font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;margin-left:6px;
+  }
+  dialog{
+    border:none;border-radius:14px;padding:0;max-width:480px;width:92%;
+    background:var(--paper);
+  }
+  dialog .dwrap{padding:22px;}
+  dialog h3{margin-top:0;color:var(--ink);}
+  dialog input{margin-bottom:10px;}
+  dialog p{color:var(--ink);}
+  dialog select{color:var(--paper);}
+  ::backdrop{background:rgba(0,0,0,.4);}
+  footer{
+    text-align:center;font-size:12px;color:var(--ink);padding:20px;
+    opacity:0.8;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="mark">🌾</span>
+  <h1>벨이삭 AI 에이전트<span class="en">Belle IsaaC AI Agent</span></h1>
+  <p class="sub">키워드 하나로 블로그 · 스레드 · 쇼츠까지 한 번에 — 더나함 SKU 콘텐츠 자동화</p>
+</header>
+
+<div class="wrap">
+
+  <div class="toolbar">
+    <button class="btn" id="btnReset">🔄 새로 시작하기</button>
+    <button class="btn" id="btnSettings">⚙️ API 설정</button>
+  </div>
+
+  <nav class="steps-nav" id="stepsNav">
+    <button data-step="1"><span class="n">1</span>블로그</button>
+    <button data-step="2"><span class="n">2</span>스레드</button>
+    <button data-step="3"><span class="n">3</span>쇼츠 기획</button>
+    <button data-step="4"><span class="n">4</span>이미지</button>
+    <button data-step="5"><span class="n">5</span>영상</button>
+    <button data-step="6"><span class="n">6</span>발행 패키지</button>
+  </nav>
+
+  <!-- STEP 1: BLOG -->
+  <section class="card" data-panel="1">
+    <h2>1 · 블로그 후기글 <span class="badge">Claude</span></h2>
+    <p class="desc">제품/키워드를 넣으면 모든 콘텐츠의 원천이 될 블로그 후기 글을 만들어요.</p>
+    <label class="field-label">제품 / 키워드</label>
+    <input type="text" id="s1-keyword" placeholder="예) 더나함 글루텐프리 인절미떡 후기, 벨이삭 OEM 샘플 소싱 후기">
+    <label class="field-label">상품 정보 붙여넣기 (선택)</label>
+    <textarea id="s1-info" placeholder="상세페이지·스펙·실제 사용 메모를 붙여넣으면 후기에 정확히 반영돼요"></textarea>
+    <div class="row">
+      <button class="btn primary" id="s1-run">📝 블로그 글 생성하기</button>
+      <button class="btn ghost" id="s1-copy">📋 복사</button>
+      <span class="status" id="s1-status"></span>
+    </div>
+    <div class="output" id="s1-output" contenteditable="true"></div>
+  </section>
+
+  <!-- STEP 2: THREADS -->
+  <section class="card hidden" data-panel="2">
+    <h2>2 · 스레드 글 <span class="badge">Claude</span></h2>
+    <p class="desc">블로그 글을 바이럴 잘 되는 짧은 SNS 게시물로 변환합니다.</p>
+    <div class="row">
+      <button class="btn primary" id="s2-run">＠ 스레드 글 생성</button>
+      <button class="btn ghost" id="s2-copy">📋 복사</button>
+      <span class="status" id="s2-status"></span>
+    </div>
+    <div class="output" id="s2-output" contenteditable="true"></div>
+  </section>
+
+  <!-- STEP 3: SHORTS SCRIPT -->
+  <section class="card hidden" data-panel="3">
+    <h2>3 · 쇼츠 대본 기획 <span class="badge">Claude</span></h2>
+    <p class="desc">블로그 글을 30~50초 쇼츠 대본·장면으로 기획합니다 (릴스/쇼츠/클립 공용).</p>
+    <div class="row">
+      <button class="btn primary" id="s3-run">🎬 대본 기획</button>
+      <button class="btn ghost" id="s3-copy">📋 복사</button>
+      <span class="status" id="s3-status"></span>
+    </div>
+    <div class="output" id="s3-output" contenteditable="true"></div>
+  </section>
+
+  <!-- STEP 4: IMAGES -->
+  <section class="card hidden" data-panel="4">
+    <h2>4 · 이미지 생성 <span class="badge">Gemini · 나노바나나</span></h2>
+    <p class="desc">장면별 프롬프트를 만든 뒤 바로 이미지를 생성합니다.</p>
+    <div class="row">
+      <button class="btn primary" id="s4-prompts">🎨 이미지 프롬프트 생성</button>
+      <span class="status" id="s4-status"></span>
+    </div>
+    <div class="output" id="s4-prompt-output" contenteditable="true"></div>
+    <div class="row">
+      <button class="btn primary" id="s4-gen">⚡ 전체 이미지 생성</button>
+    </div>
+    <div class="img-grid" id="s4-grid"></div>
+  </section>
+
+  <!-- STEP 5: VIDEO -->
+  <section class="card hidden" data-panel="5">
+    <h2>5 · 클립 영상 제작 <span class="badge">Gemini TTS</span></h2>
+    <p class="desc">쇼츠 대본의 내레이션을 AI 음성으로 더빙합니다. 실제 영상 합성(자막 오버레이·컷 편집)은 CapCut 파이프라인(pyJianYingDraft)으로 이어서 처리하세요.</p>
+    <label class="field-label">더빙 보이스</label>
+    <select id="s5-voice">
+      <option value="Kore">Kore — 차분한 여성</option>
+      <option value="Aoede">Aoede — 밝은 여성</option>
+      <option value="Puck">Puck — 활기찬 남성</option>
+      <option value="Charon">Charon — 중저음 남성</option>
+    </select>
+    <div class="row">
+      <button class="btn primary" id="s5-run">🎙 더빙 생성</button>
+      <span class="status" id="s5-status"></span>
+    </div>
+    <div id="s5-audio-wrap"></div>
+
+    <div class="handoff-card">
+      <h3>🅐 CapCut 파이프라인으로 넘기기 <span class="badge">기본 · 무료</span></h3>
+      <p class="empty-note">더빙 mp3 + ④단계 이미지를 <code>260713 CAPCUTAUTO</code>(pyJianYingDraft + ffmpeg)로 넘기면 자동으로 자막·컷 편집된 9:16 영상이 완성돼요.</p>
+      <div class="row">
+        <button class="btn primary" id="s5-export-capcut">📦 CapCut용 에셋 패키지 다운로드</button>
+        <span class="status" id="s5-export-status"></span>
+      </div>
+      <p class="empty-note">mp3 더빙 + 이미지 전체 + scene_manifest.json(장면-이미지-대사 매핑)을 zip으로 묶어줘요. 압축을 풀어 CAPCUTAUTO 입력 폴더에 넣으면 바로 처리돼요.</p>
+    </div>
+
+    <div class="handoff-card">
+      <h3>🅑 Veo로 실제 움직이는 영상 생성 <span class="badge">옵션 · 유료</span></h3>
+      <p class="desc">이미지를 정적으로 붙이는 대신, 장면마다 Veo가 실제로 움직이는 짧은 클립을 만들어줘요. 장면당 소액 과금 · 1~2분 소요.</p>
+      <label class="field-label">Veo 모델</label>
+      <select id="s5-veo-model">
+        <option value="veo-3.1-fast-generate-preview">Veo Fast — 안정적 (추천)</option>
+        <option value="veo-3.1-generate-preview">Veo 3.1 — 최고 품질</option>
+      </select>
+      <div class="row">
+        <button class="btn primary" id="s5-veo-run">🎞 전체 장면 Veo로 생성</button>
+        <span class="status" id="s5-veo-status"></span>
+      </div>
+      <div class="video-grid" id="s5-veo-grid"></div>
+      <p class="empty-note">생성된 클립은 이어붙이기/더빙 합성 없이 장면별 원본 mp4만 제공돼요. 최종 합성(더빙+자막+컷 연결)은 여전히 CapCut 파이프라인에서 처리하는 걸 추천해요 — Veo 클립을 이미지 대신 소스로 넣으면 됩니다.</p>
+    </div>
+  </section>
+
+  <!-- STEP 6: PUBLISH PACKAGE -->
+  <section class="card hidden" data-panel="6">
+    <h2>6 · 발행 패키지</h2>
+    <p class="desc">채널별로 올릴 콘텐츠만 모아서 확인하고 복사하세요.</p>
+    <label class="field-label">📝 블로그</label>
+    <div class="output" id="pkg-1"></div>
+    <label class="field-label">＠ 스레드</label>
+    <div class="output" id="pkg-2"></div>
+    <label class="field-label">▶ 쇼츠 대본</label>
+    <div class="output" id="pkg-3"></div>
+  </section>
+
+</div>
+
+<footer>Belle IsaaC AI Agent · 010-2847-3639 · The Naham</footer>
+
+<dialog id="settingsDialog">
+  <div class="dwrap">
+    <h3>⚙️ API 설정</h3>
+    <p class="empty-note">키는 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.</p>
+    <label class="field-label">Claude API 키</label>
+    <input type="text" id="cfg-claude-key" placeholder="sk-ant-...">
+    <label class="field-label">모델</label>
+    <select id="cfg-claude-model">
+      <option value="claude-opus-4-8">Claude Opus 4.8 — 고품질</option>
+      <option value="claude-sonnet-5" selected>Claude Sonnet 5 — 균형형</option>
+      <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 — 빠르고 저렴</option>
+    </select>
+    <label class="field-label">Gemini API 키 (이미지/더빙용, 선택)</label>
+    <input type="text" id="cfg-gemini-key" placeholder="AIza...">
+    <div class="row">
+      <button class="btn primary" id="cfg-save">저장</button>
+      <button class="btn ghost" id="cfg-close">닫기</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="./prompts.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
