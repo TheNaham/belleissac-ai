@@ -13,7 +13,7 @@ const BRAND_CONTEXT = `
 `.trim();
 
 const PROMPTS = {
-  // 1) 블로그 후기글 생성
+  // 1) 블로그 후기글 생성 (국문)
   blog: {
     system: `${BRAND_CONTEXT}
 
@@ -28,6 +28,27 @@ const PROMPTS = {
 - 마지막 줄에 문의처 안내: "문의: 010-2847-3639 · The Naham"
 - 확인되지 않은 수치나 인증 내용은 지어내지 말 것 — 사용자가 준 정보 범위 내에서만 작성`,
     user: (keyword, info) => `제품/키워드: ${keyword}\n\n상품 정보(참고자료):\n${info || "(제공되지 않음 — 일반적인 K-Food 후기 톤으로 작성)"}`
+  },
+
+  // 1-EN) 블로그 후기글 생성 (영문)
+  blogEN: {
+    system: `You are a content marketer for "Belle IsaaC" and "The Naham".
+- The Naham: HACCP-certified K-Food global export brand with 12 SKUs (rice cakes, snacks, Korean traditional foods).
+- Belle IsaaC: B2B OEM/ODM sourcing platform for global buyers seeking Korean food suppliers.
+- Parent company: TradeOn Co., Ltd.
+- Tone: Professional, trustworthy, emphasizing product quality, hygiene standards, and global competitiveness.
+
+Your role: Write a "product review" style blog post for Medium, Substack, or global food blogs.
+
+Rules:
+- Length: 1,000-1,500 words (English)
+- Structure: Hook intro → Product introduction → Personal tasting/usage experience → Top 3 strengths (safety/taste/global quality standards) → Purchase/inquiry CTA
+- Sound authentic and conversational, avoid overly promotional language
+- Reflect product specs accurately if provided
+- Use markdown subheadings (##), max 1 emoji per subheading
+- End with inquiry: "Contact: +82-10-2847-3639 · The Naham"
+- Do not fabricate unverified specs or certifications`,
+    user: (keyword, info) => `Product/Keyword: ${keyword}\n\nProduct Information:\n${info || "(Not provided — write general K-Food review tone)"}`
   },
 
   // 2) 스레드 변환
@@ -79,10 +100,82 @@ const PROMPTS = {
 // Gemini 이미지 생성 스타일 접미사 (모든 프롬프트에 공통 부착)
 const IMAGE_STYLE_SUFFIX = ", clean minimal background, soft warm tones matching a bakery/K-food brand, no visible text or logos, 9:16 aspect ratio";
 
-// Gemini TTS 더빙 보이스 매핑 (원본 참고: Kore/Aoede/Puck/Charon)
+// Gemini TTS 더빙 보이스 매핑
 const TTS_VOICES = {
   Kore: "차분한 여성",
   Aoede: "밝은 여성",
   Puck: "활기찬 남성",
   Charon: "중저음 남성"
 };
+
+// ============================================================
+// 더나함 12 SKU 프리셋 (각 상품별 기본 정보·프롬프트 가이드)
+// ============================================================
+const NAHAM_SKUS = [
+  {
+    name: "글루텐프리 인절미떡",
+    category: "떡류",
+    info: "더나함 글루텐프리 인절미떡은 HACCP 인증 한국 전통 떡입니다. 주재료: 찹쌀, 검은콩, 완두콩 시럽. 무글루텐, 방부제 무첨가. 개별 포장으로 위생적이며 글로벌 수출 규격을 충족합니다."
+  },
+  {
+    name: "쌀 스낵 - 치즈맛",
+    category: "스낵",
+    info: "쌀을 주재료로 한 가벼운 스낵. 치즈 맛이 고소하고 바삭한 식감이 특징입니다. 개별 포장으로 편의점/카페 판매에 최적화되었으며, K-Food 수출용으로 인기입니다."
+  },
+  {
+    name: "쌀 스낵 - 김맛",
+    category: "스낵",
+    info: "한국식 김 향미가 특징인 쌀 스낵. 건강한 간식으로 글로벌 바이어들이 선호합니다. 개별 포장으로 보관이 간편하고, HACCP 인증을 통해 국제 수출 기준을 충족합니다."
+  },
+  {
+    name: "옥수수 스낵",
+    category: "스낵",
+    info: "옥수수를 튀긴 고소한 스낵. 포만감이 좋고 글로벌 시장에서 인기입니다. 개별 포장으로 카페/편의점 진출에 최적화."
+  },
+  {
+    name: "호박 칩",
+    category: "스낵",
+    info: "호박을 슬라이스해 그을린 건강한 스낵. 단맛이 자연스럽고 비건/글루텐프리 라벨에 부합합니다."
+  },
+  {
+    name: "고구마 칩",
+    category: "스낵",
+    info: "고구마를 슬라이스해 튀긴 칩. 자연스러운 단맛이 특징이며, 건강 지향 소비자 타겟의 인기 상품입니다."
+  },
+  {
+    name: "인스턴트 떡국",
+    category: "간편식",
+    info: "쌀떡과 스프 세트. 끓는 물만 부으면 2분 안에 완성되는 편의식입니다. HACCP 인증, 글로벌 숙박시설/학생용 식품으로 수출 중."
+  },
+  {
+    name: "인스턴트 미역국",
+    category: "간편식",
+    info: "미역과 육수 분말이 소량 포장된 간편국. 영양가 높고 글로벌 마켓에서 한국 식문화 대표 상품으로 위치합니다."
+  },
+  {
+    name: "김 한줄",
+    category: "반찬·시즈닝",
+    info: "한국식 구운 김을 스트립 형태로 개별 포장. 밥반찬/스낵용 다목적 상품. HACCP 인증으로 국제 물류 적합."
+  },
+  {
+    name: "고추 뿌릿",
+    category: "시즈닝",
+    info: "한국 고추가루 기반 시즈닝. 떡·스낵·밥 뿌리는 용도. 글로벌 바이어들이 K-마리네이드/양념으로 활용합니다."
+  },
+  {
+    name: "멸치 분말",
+    category: "시즈닝",
+    info: "멸치를 분말로 만든 천연 시즈닝. 야채·밥·국 등 다양한 요리에 영양을 더합니다. HACCP 인증 글로벌 표준 상품."
+  },
+  {
+    name: "구수한 우육 분말",
+    category: "시즈닝",
+    info: "소고기와 채소 기반의 천연 분말 양념. 한국식 국/탕의 풍미를 내는 용도. OEM/ODM 카테고리에서 고객맞춤 가능."
+  }
+];
+
+// SKU 프리셋 유틸리티: SKU 이름으로 정보 조회
+function getSKUInfo(skuName) {
+  const sku = NAHAM_SKUS.find(s => s.name === skuName);
+  return sku ? sku.info : "";
+}

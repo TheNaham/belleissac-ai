@@ -25,6 +25,49 @@ const state = {
   dubbingVoice: "Kore"
 };
 
+// 발행 이력 관리
+const history = {
+  get() {
+    const raw = localStorage.getItem("bi_publish_history") || "[]";
+    return JSON.parse(raw);
+  },
+  save(entry) {
+    const list = this.get();
+    list.unshift({ ...entry, id: Date.now(), createdAt: new Date().toISOString() });
+    localStorage.setItem("bi_publish_history", JSON.stringify(list.slice(0, 50))); // 최근 50개만 보관
+  },
+  clear() {
+    localStorage.setItem("bi_publish_history", "[]");
+  }
+};
+
+// ---------- History dialog ----------
+const historyDlg = document.getElementById("historyDialog");
+document.getElementById("btnHistory").onclick = () => {
+  const list = history.get();
+  const html = list.length === 0
+    ? "<p class='empty-note' style='padding:20px;'>발행 이력이 없습니다.</p>"
+    : list.map(h => {
+      const date = new Date(h.createdAt).toLocaleString('ko-KR');
+      return `
+        <div class="handoff-card" style="margin-bottom: 10px;">
+          <h3 style="font-size:13px;margin:0 0 6px;">${h.keyword || h.type}</h3>
+          <p class="empty-note" style="margin:0;font-size:12px;">${date}</p>
+          <p class="empty-note" style="margin:8px 0 0;font-size:11px;opacity:0.7;">${h.content}</p>
+        </div>
+      `;
+    }).join("");
+  document.getElementById("history-list").innerHTML = html;
+  historyDlg.showModal();
+};
+document.getElementById("history-close").onclick = () => historyDlg.close();
+document.getElementById("history-clear").onclick = () => {
+  if (confirm("발행 이력을 모두 삭제할까요?")) {
+    history.clear();
+    document.getElementById("history-list").innerHTML = "<p class='empty-note' style='padding:20px;'>삭제되었습니다.</p>";
+  }
+};
+
 // ---------- Settings dialog ----------
 const dlg = document.getElementById("settingsDialog");
 document.getElementById("btnSettings").onclick = () => {
@@ -145,16 +188,49 @@ async function callGeminiTTS(text, voice) {
 }
 
 // ---------- Step 1: Blog ----------
+// SKU 프리셋 선택 핸들러
+document.getElementById("s1-sku-preset").onchange = () => {
+  const skuName = document.getElementById("s1-sku-preset").value;
+  if (skuName) {
+    document.getElementById("s1-keyword").value = `더나함 ${skuName} 후기`;
+    document.getElementById("s1-info").value = getSKUInfo(skuName);
+  } else {
+    document.getElementById("s1-keyword").value = "";
+    document.getElementById("s1-info").value = "";
+  }
+};
+
 document.getElementById("s1-run").onclick = async () => {
   const keyword = document.getElementById("s1-keyword").value.trim();
   if (!keyword) return alert("제품/키워드를 입력해주세요.");
   const info = document.getElementById("s1-info").value.trim();
+  const language = document.getElementById("s1-language").value;
   setStatus("s1-status", "생성 중...");
   try {
-    const text = await callClaude(PROMPTS.blog.system, PROMPTS.blog.user(keyword, info), { maxTokens: 2500 });
-    state.blogText = text;
-    document.getElementById("s1-output").textContent = text;
-    document.getElementById("pkg-1").textContent = text;
+    let fullText = "";
+
+    // 국문 생성
+    if (language === "ko" || language === "ko+en") {
+      const koText = await callClaude(PROMPTS.blog.system, PROMPTS.blog.user(keyword, info), { maxTokens: 2500 });
+      fullText = koText;
+    }
+
+    // 영문 생성 (ko+en 또는 en)
+    if (language === "en" || language === "ko+en") {
+      const enText = await callClaude(PROMPTS.blogEN.system, PROMPTS.blogEN.user(keyword, info), { maxTokens: 2500 });
+      fullText = language === "ko+en" ? fullText + "\n\n---\n\n## ENGLISH VERSION\n\n" + enText : enText;
+    }
+
+    state.blogText = fullText;
+    document.getElementById("s1-output").textContent = fullText;
+    document.getElementById("pkg-1").textContent = fullText;
+    // 발행 이력 저장
+    history.save({
+      type: "blog",
+      keyword,
+      content: fullText.slice(0, 300) + (fullText.length > 300 ? "..." : ""),
+      status: "draft"
+    });
     setStatus("s1-status", "완료 ✓");
   } catch (e) { setStatus("s1-status", ""); alert(e.message); }
 };

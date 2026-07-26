@@ -253,6 +253,7 @@
 <div class="wrap">
 
   <div class="toolbar">
+    <button class="btn" id="btnHistory">📋 발행 이력</button>
     <button class="btn" id="btnReset">🔄 새로 시작하기</button>
     <button class="btn" id="btnSettings">⚙️ API 설정</button>
   </div>
@@ -270,10 +271,32 @@
   <section class="card" data-panel="1">
     <h2>1 · 블로그 후기글 <span class="badge">Claude</span></h2>
     <p class="desc">제품/키워드를 넣으면 모든 콘텐츠의 원천이 될 블로그 후기 글을 만들어요.</p>
+    <label class="field-label">더나함 SKU 프리셋 (빠른 선택)</label>
+    <select id="s1-sku-preset">
+      <option value="">— SKU 선택 —</option>
+      <option value="글루텐프리 인절미떡">글루텐프리 인절미떡</option>
+      <option value="쌀 스낵 - 치즈맛">쌀 스낵 - 치즈맛</option>
+      <option value="쌀 스낵 - 김맛">쌀 스낵 - 김맛</option>
+      <option value="옥수수 스낵">옥수수 스낵</option>
+      <option value="호박 칩">호박 칩</option>
+      <option value="고구마 칩">고구마 칩</option>
+      <option value="인스턴트 떡국">인스턴트 떡국</option>
+      <option value="인스턴트 미역국">인스턴트 미역국</option>
+      <option value="김 한줄">김 한줄</option>
+      <option value="고추 뿌릿">고추 뿌릿</option>
+      <option value="멸치 분말">멸치 분말</option>
+      <option value="구수한 우육 분말">구수한 우육 분말</option>
+    </select>
     <label class="field-label">제품 / 키워드</label>
     <input type="text" id="s1-keyword" placeholder="예) 더나함 글루텐프리 인절미떡 후기, 벨이삭 OEM 샘플 소싱 후기">
     <label class="field-label">상품 정보 붙여넣기 (선택)</label>
     <textarea id="s1-info" placeholder="상세페이지·스펙·실제 사용 메모를 붙여넣으면 후기에 정확히 반영돼요"></textarea>
+    <label class="field-label">언어</label>
+    <select id="s1-language">
+      <option value="ko">🇰🇷 국문만</option>
+      <option value="ko+en">🇰🇷 국문 + 🌐 영문</option>
+      <option value="en">🌐 영문만</option>
+    </select>
     <div class="row">
       <button class="btn primary" id="s1-run">📝 블로그 글 생성하기</button>
       <button class="btn ghost" id="s1-copy">📋 복사</button>
@@ -400,6 +423,17 @@
   </svg>
   Belle IsaaC AI Agent · 010-2847-3639 · The Naham
 </footer>
+
+<dialog id="historyDialog">
+  <div class="dwrap">
+    <h3>📋 발행 이력</h3>
+    <div id="history-list" style="max-height: 400px; overflow-y: auto;"></div>
+    <div class="row" style="margin-top: 20px;">
+      <button class="btn primary" id="history-clear">초기화</button>
+      <button class="btn ghost" id="history-close">닫기</button>
+    </div>
+  </div>
+</dialog>
 
 <dialog id="settingsDialog">
   <div class="dwrap">
