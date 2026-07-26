@@ -245,6 +245,13 @@ document.getElementById("s2-run").onclick = async () => {
     state.threadsText = text;
     document.getElementById("s2-output").textContent = text;
     document.getElementById("pkg-2").textContent = text;
+    // 발행 이력 저장
+    history.save({
+      type: "threads",
+      keyword: document.getElementById("s1-keyword").value.trim(),
+      content: text.slice(0, 200) + (text.length > 200 ? "..." : ""),
+      status: "draft"
+    });
     setStatus("s2-status", "완료 ✓");
   } catch (e) { setStatus("s2-status", ""); alert(e.message); }
 };
@@ -259,6 +266,13 @@ document.getElementById("s3-run").onclick = async () => {
     state.scriptText = text;
     document.getElementById("s3-output").textContent = text;
     document.getElementById("pkg-3").textContent = text;
+    // 발행 이력 저장
+    history.save({
+      type: "shorts",
+      keyword: document.getElementById("s1-keyword").value.trim(),
+      content: "쇼츠 대본 기획 완료",
+      status: "draft"
+    });
     setStatus("s3-status", "완료 ✓");
   } catch (e) { setStatus("s3-status", ""); alert(e.message); }
 };
@@ -331,6 +345,13 @@ document.getElementById("s5-run").onclick = async () => {
     dl.style.display = "inline-block";
     dl.style.marginTop = "10px";
     wrap.append(audio, document.createElement("br"), dl);
+    // 발행 이력 저장
+    history.save({
+      type: "dubbing",
+      keyword: document.getElementById("s1-keyword").value.trim(),
+      content: `더빙 음성 생성 완료 (${voice})`,
+      status: "draft"
+    });
     setStatus("s5-status", "완료 ✓");
   } catch (e) { setStatus("s5-status", ""); alert(e.message); }
 };
