@@ -41,6 +41,34 @@ python3 -m http.server 8080
 - "이미지 4단계에 상품 이미지 고정(레퍼런스 이미지) 기능 추가해줘 — Gemini image edit 사용"
 - "Veo API 연동해서 실제 영상 합성 단계 추가해줘"
 
+## 텔레그램 명함 스캔 봇 (BelleissaCTelegram_bot)
+
+박람회에서 받은 명함을 사진으로 찍어 텔레그램 봇에 보내면:
+1. Gemini Vision이 명함에서 이름/직함/회사/이메일/전화/국가 등을 JSON으로 추출
+2. Google Sheets(`명함DB` 탭)에 한 행으로 자동 저장
+3. Claude가 상대 국가의 비즈니스 문화를 고려한 국문/영문 첫 접촉 이메일 초안을 작성해 봇이 텔레그램으로 회신
+
+> 실제 바이어에게 메일을 자동 발송하지는 않습니다 — 초안까지만 만들어 드리며, 검토 후 직접 보내는 것을 권장합니다.
+
+관련 파일: `api/telegram-webhook.js`, `api/_lib/*.js`
+
+### 설정 방법
+1. **환경변수 준비** (Vercel 프로젝트 → Settings → Environment Variables, 로컬은 `.env`)
+   - `TELEGRAM_BOT_TOKEN` — BotFather에서 발급받은 토큰
+   - `GEMINI_API_KEY`, `GEMINI_VISION_MODEL`(기본 `gemini-2.5-flash`)
+   - `CLAUDE_API_KEY`, `CLAUDE_MODEL`(기본 `claude-sonnet-5`)
+   - `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_SHEET_ID`, `GOOGLE_SHEET_TAB`(기본 `명함DB`)
+     - Google Cloud Console에서 서비스 계정 생성 → JSON 키 발급 → `client_email`/`private_key` 값을 각각 위 변수에 입력
+     - 대상 Google Sheet를 해당 서비스 계정 이메일에 "편집자"로 공유
+     - 시트에 `명함DB`라는 탭을 만들고 1행에 헤더(timestamp, name, title, company, email, phone, country, address, website, notes, chat_id) 작성
+2. **배포**: 이 저장소를 Vercel에 배포하면 `/api/telegram-webhook`이 자동으로 서버리스 함수로 활성화됩니다.
+   - ⚠️ `vercel.json`에 `maxDuration: 60`을 설정해뒀는데, 이는 **Vercel Pro 이상 플랜**이 필요합니다. Hobby 플랜이면 10초로 강제 제한되어 이미지 인식+이메일 생성이 타임아웃될 수 있습니다.
+3. **텔레그램 webhook 등록** (배포 후 1회만 실행):
+   ```bash
+   curl "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook?url=https://<your-vercel-domain>/api/telegram-webhook"
+   ```
+4. 텔레그램에서 `BelleissaCTelegram_bot`을 검색해 `/start` 후 명함 사진을 전송해 테스트
+
 ## 다음에 보완하면 좋은 부분
 - [ ] 상품 이미지 고정(레퍼런스 기반 일관된 캐릭터/제품 유지) — Gemini image-to-image 편집 API 필요
 - [ ] 발행 이력 저장 (localStorage 또는 Google Sheets 연동)
